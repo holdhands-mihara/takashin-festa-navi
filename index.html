@@ -721,7 +721,7 @@ function go(tab){
   if(tab==="stage") renderStage();
   if(tab==="my") renderMy();
 }
-$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab==="food"&&fromList){resetFood();fromList=0;hit=null}go(b.dataset.tab)});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab==="food"&&$("#tab-food").hidden)resetFood();go(b.dataset.tab)});
 
 /* ---- いま／次 ---- */
 function renderLive(){
@@ -895,8 +895,9 @@ $("#map").addEventListener("click",e=>{
   openShop(g.dataset.id);
 });
 $("#clearHit").addEventListener("click",()=>{hit=null;fromList=0;mapView="area";drawMap()});
-function resetFood(){selMenu="";selCat="すべて";qText="";$("#q").value="";buildChips();renderFood()}
-$("#backList").addEventListener("click",()=>{resetFood();go("food");fromList=0;hit=null;setTimeout(()=>{const m=$("#menuLabel");window.scrollTo({top:m&&m.offsetParent?Math.max(0,m.getBoundingClientRect().top+window.pageYOffset-70):0,behavior:"auto"})},30)});
+/* ごはんにもどるときは、選んだもの（食べ物・ジャンル・アレルギー・キーワード・マップの光）を全部消す */
+function resetFood(){selMenu="";selCat="すべて";selAl.clear();qText="";$("#q").value="";hit=null;fromList=0;mapView="area";buildChips();renderFood();drawMap()}
+$("#backList").addEventListener("click",()=>{resetFood();go("food");setTimeout(()=>{const m=$("#menuLabel");window.scrollTo({top:m&&m.offsetParent?Math.max(0,m.getBoundingClientRect().top+window.pageYOffset-70):0,behavior:"auto"})},30)});
 $("#viewChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mapView=b.dataset.v;drawMap()});
 function showOnMap(id,openSheet){
   const sp=shopById(id); if(!sp||sp.x==null){ openShop(id); return; }
