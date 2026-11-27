@@ -758,9 +758,11 @@ const MENUS=[
   ["クレープ","🥞",/クレープ/],
   ["ホットク・チュロス","🥐",/ホットク|チュリトス|チュロス/],
   ["綿菓子","🍭",/綿菓子|綿あめ|わたあめ|わたがし/],
+  ["ポップコーン","🍿",/ポップコーン/],
   ["フルーツ飴","🍎",/飴|(?<!わた|綿)あめ/],
   ["ドリンク","🥤",/ドリンク|サワー|スカッシュ|タピオカ|ジュース|コーヒー|ラテ/]
 ];
+const isTaka=s=>!!s&&s.type==="corp"&&/^C\d$/.test(s.id);
 const shopText=s=>[s.name,s.desc,s.genre||"",(s.items||[]).map(i=>i.n).join(" ")].join(" ");
 const GEN_EMOJI={"がっつり":"🍖","縁日・ゲーム":"🎯","体験・ワークショップ":"🎨","占い・ハンドメイド":"🔮","アート・ハンドメイド":"🖌️","VR・譲渡会":"🐾","保護犬猫の譲渡会":"🐾","VR体験":"🥽","試乗車":"🚗","展示":"🚒","スイーツ・ドリンク":"🍹","整体・リラク":"💆"};
 const emo=(g,type)=>CATS[g]||GEN_EMOJI[g]||(type==="craft"?"🛍️":"🍽️");
@@ -789,7 +791,8 @@ $("#alChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(
 $("#q").addEventListener("input",e=>{qText=e.target.value.trim();renderFood()});
 function renderFood(){
   if(sheetMode){
-    const list=SHOPS.filter(s=>s.desc&&!s.info&&(selCat==="すべて"||s.genre===selCat)&&(!selMenu||MENUS.find(m=>m[0]===selMenu)[2].test(shopText(s)))&&(!qText||hasText([s.name,s.desc,s.pr||"",s.genre||""].join(" "),qText)));
+    const found=SHOPS.filter(s=>s.desc&&!s.info&&(selCat==="すべて"||s.genre===selCat)&&(!selMenu||MENUS.find(m=>m[0]===selMenu)[2].test(shopText(s)))&&(!qText||hasText([s.name,s.desc,s.pr||"",s.genre||""].join(" "),qText)));
+    const first=found.findIndex(isTaka), list=found.filter((s,i)=>!isTaka(s)||i===first);
     list.sort((a,b)=>(a.status==="out"?1:0)-(b.status==="out"?1:0));
     const lab=[selMenu,selCat!=="すべて"?selCat:""].filter(Boolean).join(" × ");
     const head=lab?`<div class="resHead">「${esc(lab)}」のお店　<b>${list.length}件</b><button class="pill rs" id="resetSel">✕ 選びなおす</button></div>`:"";
@@ -851,7 +854,7 @@ function drawMap(){
   }
   SHOPS.forEach(s=>{
     if(s.x==null) return;
-    const c=gcol(s), on=active&&active.id===s.id, dim=active&&!on;
+    const c=gcol(s), on=active&&(active.id===s.id||(isTaka(active)&&isTaka(s))), dim=active&&!on;
     if(s.id==="BAL"){
       h+=`<g class="booth ${on?"hit":""} ${dim?"dim":""}" data-id="BAL" filter="url(#sh)"><rect x="1557" y="304" width="166" height="92" rx="18" fill="#fff" style="stroke:#ff9f43;stroke-width:5"/>${on?'<rect class="ring" x="1547" y="294" width="186" height="112" rx="24"/>':""}<text x="1640" y="326" style="font-size:26px;font-weight:900;fill:#444;stroke:none" textLength="104" lengthAdjust="spacingAndGlyphs">バルコム</text><text x="1640" y="353" style="font-size:26px;font-weight:900;fill:#444;stroke:none" textLength="130" lengthAdjust="spacingAndGlyphs">モータース</text><text x="1640" y="381" style="font-size:20px;font-weight:900;fill:#e07b00;stroke:none" textLength="110" lengthAdjust="spacingAndGlyphs">試乗車あり</text></g>`;
       return;
@@ -948,7 +951,7 @@ function openShop(id){
   const hasS=stamps.has(id), isF=favs.has(id);
   sheet(`
     <h3>${esc(s.name)}</h3>
-    <div class="tag">${esc(s.genre||TYPES[s.type].label)}　${s.info?"":(s.x!=null?(/^[KHC]\d+$/.test(s.id)?"ブース "+esc(s.id):""):"場所は準備中")+"　"+st}</div>
+    <div class="tag">${esc(s.genre||TYPES[s.type].label)}　${s.info?"":(s.x!=null?(isTaka(s)?"ブース C1〜C4":/^[KH]\d+$/.test(s.id)?"ブース "+esc(s.id):""):"場所は準備中")+"　"+st}</div>
     ${s.desc?(sheetMode?'<h4 style="margin:14px 0 4px">出店内容</h4>':'')+`<p class="pre">${esc(s.desc)}</p>`:""}
     ${s.pr?`<h4 style="margin:14px 0 4px">お店からひとこと</h4><p class="pre">${esc(s.pr)}</p>`:""}
     ${menu}
