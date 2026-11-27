@@ -799,7 +799,7 @@ $("#alChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(
 $("#q").addEventListener("input",e=>{qText=e.target.value.trim();renderFood()});
 function renderFood(){
   if(sheetMode){
-    const found=SHOPS.filter(s=>s.desc&&!s.info&&(selCat==="すべて"||s.genre===selCat)&&(!selMenu||MENUS.find(m=>m[0]===selMenu)[2].test(shopText(s)))&&(!qText||hasText([s.name,s.desc,s.pr||"",s.genre||""].join(" "),qText)));
+    const found=SHOPS.filter(s=>s.desc&&!s.info&&(selCat==="すべて"||s.genre===selCat||(s.also||[]).includes(selCat))&&(!selMenu||MENUS.find(m=>m[0]===selMenu)[2].test(shopText(s)))&&(!qText||hasText([s.name,s.desc,s.pr||"",s.genre||""].join(" "),qText)));
     const first=found.findIndex(isTaka), list=found.filter((s,i)=>!isTaka(s)||i===first);
     list.sort((a,b)=>(a.status==="out"?1:0)-(b.status==="out"?1:0));
     const lab=[selMenu,selCat!=="すべて"?selCat:""].filter(Boolean).join(" × ");
@@ -1068,9 +1068,14 @@ function rowsToShops(rows){
   });
   return out;
 }
+/* スプレーアートSHOは、体験・ワークショップにも表示する（also＝追加で出すジャンル） */
+function addAlso(list){
+  list.forEach(s=>{ if(!/スプレーアート/.test(s.name))return; s.also=["体験・ワークショップ"]; if(s.desc&&!/ワークショップ/.test(s.desc)) s.desc+="、スプレーアートのワークショップ"; });
+  return list;
+}
 function applyShops(list){
   sheetMode=true; EVENT.sample=false; $("#sampleBar").hidden=true;
-  SHOPS=FIXED.concat(list); hit=null;
+  SHOPS=FIXED.concat(addAlso(list)); hit=null;
   buildChips(); renderFood(); drawMap(); renderMy();
 }
 async function loadShops(){
