@@ -884,7 +884,7 @@ function drawMap(){
   }
   svg.innerHTML=h;
   document.querySelectorAll("#viewChips .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===mapView)));
-  $("#clearHit").hidden=!hit; $("#backList").hidden=!(hit&&fromList);
+  $("#clearHit").hidden=!hit||!!fromList; $("#backList").hidden=!(hit&&fromList);
   {const hs=$("#mapHint"); if(hs){const t=hit&&shopById(hit); hs.textContent=t?("📍 「"+t.name+"」の場所です。光っているお店をタップすると詳細が見られます"):"お店をタップすると詳細が見られます"; hs.style.fontWeight=t?"700":""; hs.style.color=t?"#d6246e":"";}}
   $("#mapHint").textContent=hit?"ピンクの枠がお探しのお店です":"お店をタップすると詳細が見られます";
   $("#legend").innerHTML=[["キッチンカー・飲食",GC.food],["マルシェ・ワークショップ",GC.market],["縁日・占い",GC.game],["整体・カイロ・本部",GC.body],["体験・ふれあい",GC.exp],["案内・展示","#3d5a80"]].map(t=>`<span><i style="background:${t[1]}"></i>${t[0]}</span>`).join("");
