@@ -710,7 +710,8 @@ function stageState(){
 /* ---- 初期表示 ---- */
 const PAL=["#3da55a","#f08a24","#2e8fd6","#e8588c","#d62f2f","#f3b21b","#2a9aa8","#2a2118"]; /* チラシのロゴと同じ色順 */
 $("#evName").innerHTML=[...EVENT.name].map((c,i)=>'<span style="color:'+PAL[i%PAL.length]+'">'+esc(c)+'</span>').join("");
-$("#evSub").textContent=EVENT.sub;
+/* 副題は、入りきらないときは「！」の後で改行する */
+$("#evSub").replaceChildren(...String(EVENT.sub||"").split(/(?<=[！!])/).map(t=>{const sp=document.createElement("span");sp.style.display="inline-block";sp.textContent=t;return sp}));
 $("#evDate").innerHTML=esc(EVENT.dateLabel)+"<small>"+esc(EVENT.dow)+"</small>";
 $("#evTime").textContent=EVENT.time.replace("〜","～");
 $("#evPlace").textContent="📍 "+EVENT.place;
